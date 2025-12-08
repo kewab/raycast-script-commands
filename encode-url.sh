@@ -12,5 +12,14 @@
 # Documentation:
 # @raycast.description Encodes clipboard content url and copies it again.
 
-pbpaste | ( curl -Gso /dev/null -w %{url_effective} --data-urlencode @- "" | cut -c 3- || true) | pbcopy
+input=$(pbpaste)
+
+encoded=$(python3 - <<EOF
+import urllib.parse
+input_text = """$input"""
+print(urllib.parse.quote(input_text))
+EOF
+)
+
+echo -n "$encoded" | pbcopy
 echo "Encoded URL"

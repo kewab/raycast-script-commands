@@ -12,10 +12,17 @@
 # Documentation:
 # @raycast.description Decodes clipboard content url and copies it again.
 
-function urldecode() {
-    local url_encoded="${1//+/ }"
-    printf '%b' "${url_encoded//%/\\x}"
-}
+input=$(pbpaste)
 
-urldecode $(pbpaste) | pbcopy
+decoded=$(python3 - <<EOF
+import urllib.parse
+input_text = """$input"""
+try:
+    print(urllib.parse.unquote(input_text))
+except:
+    print(input_text)
+EOF
+)
+
+echo -n "$decoded" | pbcopy
 echo "Decoded URL"
